@@ -1,6 +1,7 @@
 package ampl
 
 import (
+	"os"
 	"runtime"
 	"runtime/debug"
 	"strings"
@@ -17,8 +18,11 @@ func newAPIEnvironment() (*Environment, error) {
 	vars := map[string]string{
 		"AMPL_API":         "amplgo",
 		"AMPL_API_VERSION": moduleVersion(),
-		"AMPL_API_ENV":     "",
 		"AMPL_API_RUNTIME": "go/" + strings.TrimPrefix(runtime.Version(), "go"),
+	}
+	// Keep a value set by the caller or the hosting environment
+	if _, ok := os.LookupEnv("AMPL_API_ENV"); !ok {
+		vars["AMPL_API_ENV"] = ""
 	}
 	for name, value := range vars {
 		if err := env.AddEnvironmentVariable(name, value); err != nil {
